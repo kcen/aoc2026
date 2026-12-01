@@ -1,32 +1,50 @@
 package days
 
 import "../aoc"
-import "core:slice"
 
+@(private="file")
+shift_right_from :: proc(s: []Qty, from: int) {
+    for j := len(s) - 1; j > from; j -= 1 {
+        s[j] = s[j - 1]
+    }
+}
+
+@(private="file")
+Qty :: struct {id, count: int}
 
 day_01 :: proc(input: []u8) -> (part1, part2: int) {
-	context.allocator = aoc.scoped_temp().allocator
-	ids := aoc.ints(input)
-	counts := make(map[int]int)
-	for id in ids {
+	counts: [1000]int // ids are 3 digit numbers
+	s := aoc.scanner_init(input)
+	for id in aoc.next_uint(&s, int) {
 		counts[id] += 1
 	}
 
-	ranked, err := slice.map_entries(counts)
-	slice.sort_by_key(ranked, proc(e: slice.Map_Entry(int, int)) -> int {
-		return e.value
-	})
+	top_N :: 3
+	most, least: [top_N]Qty
+	for count, id in counts {
+		if count == 0 do continue
 
-	part1 = 1
-	part2 = 1
+		for slot, i in most {
+			if count > slot.count {
+				shift_right_from(most[:], i)
+				most[i] = Qty{id, count}
+				break
+			}
+		}
 
-	for entry in ranked[:3] {
-		part1 *= entry.key
+		for slot, i in least {
+			if slot.count == 0 || count < slot.count {
+				shift_right_from(least[:], i)
+				least[i] = Qty{id, count}
+				break
+			}
+		}
 	}
 
-	for entry in ranked[len(ranked) - 3:] {
-		part2 *= entry.key
+	part1, part2 = 1, 1
+	for i in (0..<top_N) {
+		part1 *= most[i].id
+		part2 *= least[i].id
 	}
-
 	return
 }

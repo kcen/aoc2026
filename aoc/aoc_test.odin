@@ -59,6 +59,16 @@ scanner_sections :: proc(t: ^testing.T) {
 }
 
 @(test)
+scanner_unsigned :: proc(t: ^testing.T) {
+	s := scanner_init(transmute([]u8)string("0, 42,\n"))
+	value, ok := next_uint(&s, int)
+	testing.expect(t, ok && value == 0)
+	testing.expect_value(t, next_uint(&s, int), 42)
+	value, ok = next_uint(&s, int)
+	testing.expect(t, !ok && value == 0 && is_eof(&s))
+}
+
+@(test)
 byte_counts :: proc(t: ^testing.T) {
 	// An all-match buffer exercises the vector, batch, and scalar tail joins.
 	buf: [512]u8

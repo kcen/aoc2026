@@ -23,10 +23,9 @@ seek_number :: proc(s: ^Scanner, $allow_sign: bool) -> bool {
 }
 
 // next_uint skips to the next digit and reads a nonnegative decimal value into
-// T. It returns 0 at EOF and does not check for overflow.
-next_uint :: proc(s: ^Scanner, $T: typeid) -> T {
-	value, _ := scan_integer(s, T, false)
-	return value
+// T. It returns (0, false) when no number remains and does not check overflow.
+next_uint :: proc(s: ^Scanner, $T: typeid) -> (value: T, ok: bool) #optional_ok {
+	return scan_integer(s, T, false)
 }
 
 // next_int skips to the next decimal integer, accepting a leading '-' or '+'.
