@@ -7,7 +7,7 @@ import "core:os"
 import "core:strconv"
 import "days"
 
-Solver :: proc(data: []u8) -> (i64, i64)
+Solver :: proc(data: []u8) -> (int, int)
 
 // Day jump table: index directly by the day number (0 = smoke-test day).
 // Unimplemented days stay nil and are rejected before dispatch.
@@ -24,14 +24,14 @@ parse_day :: proc(arg: cstring) -> (int, bool) {
 	return int(day), true
 }
 
-write_answers :: proc(part1, part2: i64) -> bool {
+write_answers :: proc(part1, part2: int) -> bool {
 	buf: [128]u8
 	n := 0
 
 	n += copy(buf[n:], `{"part1":`)
-	n += len(strconv.write_int(buf[n:], part1, 10))
+	n += len(strconv.write_int(buf[n:], i64(part1), 10))
 	n += copy(buf[n:], `,"part2":`)
-	n += len(strconv.write_int(buf[n:], part2, 10))
+	n += len(strconv.write_int(buf[n:], i64(part2), 10))
 	n += copy(buf[n:], "}\n")
 
 	written, err := os.write(os.stdout, buf[:n])

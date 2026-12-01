@@ -3,9 +3,9 @@ package days
 import "../aoc"
 
 // Part 1 counts all trees ('#'). Part 2 finds the most trees in any row or column.
-day_00 :: proc(input: []u8) -> (part1, part2: i64) {
+day_00 :: proc(input: []u8) -> (part1, part2: int) {
 	context.allocator = aoc.scoped_temp().allocator
-	columns := make([dynamic]i64)
+	columns := make([dynamic]int)
 	sc := aoc.scanner_init(input)
 	for !aoc.is_eof(&sc) {
 		row := aoc.next_line(&sc)
@@ -14,7 +14,7 @@ day_00 :: proc(input: []u8) -> (part1, part2: i64) {
 				panic("Could not allocate column counts")
 			}
 		}
-		trees: i64
+		trees: int
 		for tile, x in row {
 			if tile == '#' {
 				trees += 1

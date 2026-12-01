@@ -40,7 +40,7 @@ new-day day:
         echo "Could not add day $day to the SOLVERS table in main.odin" >&2
         exit 1
     fi
-    printf 'package days\n\n%s :: proc(input: []u8) -> (part1, part2: i64) {\n\treturn\n}\n' \
+    printf 'package days\n\n%s :: proc(input: []u8) -> (part1, part2: int) {\n\treturn\n}\n' \
         "$name" > .new-day/day.odin
     ln .new-day/day.odin "$file"
     if ! mv .new-day/main.odin main.odin; then
@@ -87,7 +87,7 @@ try day file:
     set -eu
     dir=$(mktemp -d)
     trap 'rm -f "$dir/solver"; rmdir "$dir"' EXIT
-    odin run . -o:none -out:"$dir/solver" -- {{ quote(day) }} {{ quote(join(invocation_directory(), file)) }}
+    odin run . -o:none -define:AOC_YELL=true -out:"$dir/solver" -- {{ quote(day) }} {{ quote(join(invocation_directory(), file)) }}
 
 # Run a day with the given input path (relative to where you invoke just).
 run d file: build
@@ -123,9 +123,13 @@ _test day file mode part1 part2:
         echo 'Supply an input path after the day number' >&2
         exit 1
     fi
+    set -- -o:none "-define:AOC_TEST_DAY=$day" -define:ODIN_TEST_NAMES=solution_answers
+    if [ "$mode" = example ]; then
+        set -- "$@" -define:AOC_YELL=true
+    fi
     AOC_TEST_INPUT="$file" AOC_TEST_MODE="$mode" \
         AOC_EXAMPLE_PART1={{ quote(part1) }} AOC_EXAMPLE_PART2={{ quote(part2) }} \
-        exec odin test . -o:none "-define:AOC_TEST_DAY=$day" -define:ODIN_TEST_NAMES=solution_answers
+        exec odin test . "$@"
 
 # Benchmark a release solver with Hyperfine (warmed page cache, no shell startup).
 bench d file: build

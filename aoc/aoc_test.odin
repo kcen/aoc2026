@@ -2,7 +2,40 @@ package aoc
 
 import "core:container/small_array"
 import "core:mem"
+import "core:slice"
 import "core:testing"
+
+@(test)
+parsed_rows :: proc(t: ^testing.T) {
+	context.allocator = scoped_temp().allocator
+	input := transmute([]u8)string("1,2\r\n\r\n-3,0,4\n5")
+	text := lines(input)
+	testing.expect(t, slice.equal(text, []string{"1,2", "", "-3,0,4", "5"}))
+	testing.expect(t, slice.equal(lines(transmute([]u8)string("a\n\n")), []string{"a", ""}))
+	testing.expect(t, slice.equal(ints(input), []int{1, 2, -3, 0, 4, 5}))
+	rows := int_rows(input)
+	if testing.expect_value(t, len(rows), 4) {
+		testing.expect(t, slice.equal(rows[0], []int{1, 2}))
+		testing.expect_value(t, len(rows[1]), 0)
+		testing.expect(t, slice.equal(rows[2], []int{-3, 0, 4}))
+		testing.expect(t, slice.equal(rows[3], []int{5}))
+	}
+
+	fields := field_rows(transmute([]u8)string("a,,b,\n\nc\n"), ",")
+	if testing.expect_value(t, len(fields), 3) {
+		testing.expect(t, slice.equal(fields[0], []string{"a", "", "b", ""}))
+		testing.expect_value(t, len(fields[1]), 0)
+		testing.expect(t, slice.equal(fields[2], []string{"c"}))
+	}
+	words := field_rows(transmute([]u8)string("red  7\n\tblue\t-2"))
+	if testing.expect_value(t, len(words), 2) {
+		testing.expect(t, slice.equal(words[0], []string{"red", "7"}))
+		testing.expect(t, slice.equal(words[1], []string{"blue", "-2"}))
+	}
+	testing.expect_value(t, len(lines(nil)), 0)
+	testing.expect_value(t, len(int_rows(nil)), 0)
+	testing.expect_value(t, len(field_rows(nil)), 0)
+}
 
 @(test)
 scanner_sections :: proc(t: ^testing.T) {
