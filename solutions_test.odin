@@ -13,6 +13,7 @@ ANSWERS := [MAX_DAY + 1]struct {
 	part1, part2: Maybe(int),
 }{
 	0 = {part1 = 7022, part2 = 74},
+	1 = {part1 = 43206436, part2 = 69086280},
 }
 
 SELECTED_DAY :: #config(AOC_TEST_DAY, -1)
