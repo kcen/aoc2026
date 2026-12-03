@@ -3,7 +3,6 @@ package days
 import "../aoc"
 
 day_03 :: proc(input: []u8) -> (part1, part2: int) {
-
 	context.allocator = aoc.scoped_temp().allocator
 	sc := aoc.scanner_init(input)
 	grid := aoc.grid_init(&sc)
@@ -11,41 +10,38 @@ day_03 :: proc(input: []u8) -> (part1, part2: int) {
 		return aoc.grid_at(grid, x, y) == u8('#')
 	}
 
+	Tree :: struct {
+		x, y: int,
+	}
+	trees := make([dynamic]Tree)
 	for y in 0 ..< grid.height {
 		for x in 0 ..< grid.width {
 			if !is_tree(grid, x, y) do continue
-
-			for length in 1 ..< min(grid.width - x, grid.height - y) {
-				if is_tree(grid, x + length, y) &&
-				   is_tree(grid, x, y + length) &&
-				   is_tree(grid, x + length, y + length) {
-					part1 += 1
-					part2 += 1
-				}
-			}
-
-			for length_x in 1 ..< (grid.width - x) {
-				for length_y in 1 ..< (grid.height - y) {
-					a := x + length_x - length_y
-					b := y + length_y + length_x
-					c := x - length_y
-					d := y + length_x
-
-					if a < 0 || a >= grid.width || b < 0 || b >= grid.height || c < 0 || c >= grid.width || d < 0 || d >= grid.height {
-						continue
-					}
-
-					if is_tree(grid, x + length_x, y + length_y) &&
-					   is_tree(grid, a, b) &&
-					   is_tree(grid, c, d) {
-						part2 += 1
-					}
-				}
-			}
-
+			append(&trees, Tree{x, y})
 		}
 	}
 
-	aoc.inspect(grid)
+	for first, i in trees {
+		for second in trees[i + 1:] {
+			length_x, length_y := second.x - first.x, second.y - first.y
+
+			// filter to only down right
+			if length_x <= 0 || length_y <= 0 do continue
+
+			if length_x == length_y &&
+			   is_tree(grid, second.x, first.y) &&
+			   is_tree(grid, first.x, second.y) {
+				part1 += 1
+				part2 += 1
+			}
+
+			if length_y <= first.x &&
+			   second.y + length_x < grid.height &&
+			   is_tree(grid, first.x - length_y, first.y + length_x) &&
+			   is_tree(grid, second.x - length_y, second.y + length_x) {
+				part2 += 1
+			}
+		}
+	}
 	return
 }
