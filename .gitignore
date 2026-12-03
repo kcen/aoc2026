@@ -1,6 +1,10 @@
 /aoc-kcen
 /aoc-kcen_debug
 /aoc-kcen_debug.dSYM/
+/kcen-aoc
+/kcen-aoc_debug
+/kcen-aoc_debug.dSYM/
+/dist/kcen-aoc
 /inputs/
 /notes/
 /AGENTS.md

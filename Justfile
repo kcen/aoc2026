@@ -1,7 +1,7 @@
 # Default recipe: build max-speed release binary
 default: build
 
-bin := "aoc-kcen"
+bin := "kcen-aoc"
 year := "2026"
 release_flags := "-o:speed -no-bounds-check -no-type-assert -disable-assert"
 strip_flags := if os() == "macos" { "" } else { '-extra-linker-flags:"-s"' }
@@ -146,7 +146,7 @@ test-lib:
 build:
     odin build . -out:{{ quote(bin) }} {{ release_flags }} -microarch:native {{ strip_flags }}
 
-# Portable x86-64/ARM64 release build (for Docker / sharing binaries across CPUs)
+# Portable x86-64/ARM64 release build (for sharing binaries across CPUs)
 build-portable:
     odin build . -out:{{ quote(bin) }} {{ release_flags }} {{ strip_flags }}
 
@@ -208,19 +208,6 @@ asm proc target="host" profile="release" cpu="":
         exit 1
     fi
     cat "$dir/listing"
-
-# Build minimal scratch Docker image
-docker-build tag="aoc-odin:latest":
-    docker build -t {{ tag }} .
-
-# Bind-mount only the specified input file, read-only, into the scratch container.
-docker-run d file tag="aoc-odin:latest":
-    #!/bin/sh
-    set -eu
-    file={{ quote(join(invocation_directory(), file)) }}
-    # Docker's --mount fields are CSV. Quote the source so commas in paths work.
-    source=$(printf '%s' "$file" | sed 's/"/""/g')
-    docker run --rm --mount "type=bind,\"source=$source\",target=/aoc-input,readonly" {{ quote(tag) }} {{ quote(d) }} /aoc-input
 
 # Remove compiled binaries
 clean:
