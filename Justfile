@@ -40,7 +40,7 @@ new-day day:
         echo "Could not add day $day to the SOLVERS table in main.odin" >&2
         exit 1
     fi
-    printf 'package days\n\n%s :: proc(input: []u8) -> (part1, part2: int) {\n\treturn\n}\n' \
+    printf 'package days\n\nimport "../aoc"\n\n%s :: proc(input: []u8) -> (part1, part2: int) {\n\treturn\n}\n' \
         "$name" > .new-day/day.odin
     ln .new-day/day.odin "$file"
     if ! mv .new-day/main.odin main.odin; then

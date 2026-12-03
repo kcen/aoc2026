@@ -11,19 +11,12 @@ import "days"
 Solver :: proc(data: []u8) -> (int, int)
 
 // Day jump table: index directly by the day number (0 = smoke-test day).
-// Unimplemented days stay nil and are rejected before dispatch.
+// A nil entry marks an unimplemented day.
 MAX_DAY :: 25
 SOLVERS := [MAX_DAY + 1]Solver{
 	0 = days.day_00,
 	1 = days.day_01,
 	2 = days.day_02,
-}
-
-parse_day :: proc(arg: cstring) -> (int, bool) {
-	text := string(arg)
-	day, ok := strconv.parse_uint(text, 10)
-	if !ok || day > MAX_DAY do return 0, false
-	return int(day), true
 }
 
 write_output :: proc(output: string) -> bool {
@@ -35,13 +28,13 @@ write_output :: proc(output: string) -> bool {
 	return true
 }
 
-write_answers :: proc(part1, part2: int, benchmark: bool) -> bool {
+write_answers :: proc(part1, part2: int) -> bool {
 	buf: [128]u8
 	n := 0
 
-	n += copy(buf[n:], benchmark ? `{"part_one":` : `{"part1":`)
+	n += copy(buf[n:], `{"part_one":`)
 	n += len(strconv.write_int(buf[n:], i64(part1), 10))
-	n += copy(buf[n:], benchmark ? `,"part_two":` : `,"part2":`)
+	n += copy(buf[n:], `,"part_two":`)
 	n += len(strconv.write_int(buf[n:], i64(part2), 10))
 	n += copy(buf[n:], "}\n")
 
@@ -49,38 +42,32 @@ write_answers :: proc(part1, part2: int, benchmark: bool) -> bool {
 }
 
 run :: proc(args: []cstring) -> bool {
-	benchmark := len(args) == 1
 	day_arg, path: cstring
-	if benchmark {
-		// Borrow the NUL-terminated values directly for parsing and open_input.
+	first_day: uint = 1
+	switch len(args) {
+	case 0, 1:
 		day_arg = posix.getenv("AOC_DAY")
 		path = posix.getenv("AOC_INPUT")
-	} else {
-		if len(args) < 3 || args[2] == nil || ([^]u8)(args[2])[0] == 0 {
-			os.write_string(os.stderr, "Usage: ./kcen-aoc <day 0..25> <input_file>\n")
-			return false
-		}
+	case 2:
+		os.write_string(os.stderr, "Usage: ./kcen-aoc <day 0..25> <input_file>\n")
+		return false
+	case:
 		day_arg, path = args[1], args[2]
+		first_day = 0 // The local CLI also accepts the smoke-test day.
 	}
 
-	day, valid := parse_day(day_arg)
-	if benchmark {
-		if !valid || day == 0 {
-			os.write_string(os.stderr, "Set AOC_DAY to a day from 1 to 25\n")
-			return false
-		}
-		if SOLVERS[day] == nil {
-			if string(posix.getenv("AOC_JSON")) == "true" {
-				return write_output("\"not implemented\"\n")
-			}
-			return write_output("not implemented\n")
-		}
-		if path == nil || ([^]u8)(path)[0] == 0 {
-			os.write_string(os.stderr, "Set AOC_INPUT to the input file path\n")
-			return false
-		}
-	} else if !valid || SOLVERS[day] == nil {
-		os.write_string(os.stderr, "Invalid or unimplemented day\n")
+	day, valid := strconv.parse_uint(string(day_arg), 10)
+	if !valid || day < first_day || day > MAX_DAY {
+		os.write_string(os.stderr, "Invalid day; supply AOC_DAY or pass a day as the first argument\n")
+		return false
+	}
+	solver := SOLVERS[day]
+	if solver == nil {
+		json := string(posix.getenv("AOC_JSON")) == "true"
+		return write_output(json ? "\"not implemented\"\n" : "not implemented\n")
+	}
+	if path == nil || ([^]u8)(path)[0] == 0 {
+		os.write_string(os.stderr, "Missing input path; supply AOC_INPUT or pass a file as the second argument\n")
 		return false
 	}
 
@@ -93,8 +80,8 @@ run :: proc(args: []cstring) -> bool {
 	}
 	defer aoc.close_input(input)
 
-	part1, part2 := SOLVERS[day](input)
-	return write_answers(part1, part2, benchmark)
+	part1, part2 := solver(input)
+	return write_answers(part1, part2)
 }
 
 main :: proc() {
