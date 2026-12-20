@@ -18,6 +18,8 @@ SOLVERS := [MAX_DAY + 1]Solver {
     1 = days.day_01,
     2 = days.day_02,
     3 = days.day_03,
+    4 = days.day_04,
+    5 = days.day_05,
 }
 
 write_output :: proc(output: string) -> bool {

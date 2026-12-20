@@ -2,7 +2,7 @@ package days
 
 import "../aoc"
 
-@(private="file")
+@(private = "file")
 shortest_pattern :: proc(pattern: []u8) -> int {
     periods: for period in 1 ..< len(pattern) {
         for slot in 0 ..< period {
@@ -20,17 +20,17 @@ shortest_pattern :: proc(pattern: []u8) -> int {
 }
 
 day_04 :: proc(input: []u8) -> (part1, part2: int) {
-	context.allocator = aoc.scoped_temp().allocator
-	sc := aoc.scanner_init(input)
+    context.allocator = aoc.scoped_temp().allocator
+    sc := aoc.scanner_init(input)
 
-	all_barcodes: [dynamic]u8
+    all_barcodes: [dynamic]u8
 
     for !aoc.is_eof(&sc) {
-		line := aoc.next_line(&sc)
-		append(&all_barcodes, ..line)
+        line := aoc.next_line(&sc)
+        append(&all_barcodes, ..line)
         part1 += shortest_pattern(line)
     }
 
-	part2 = shortest_pattern(all_barcodes[:])
+    part2 = shortest_pattern(all_barcodes[:])
     return
 }
